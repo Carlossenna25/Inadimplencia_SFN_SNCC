@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.53">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Carlos Sena">
+
+<title>Impacto de choques na taxa Selic sobre a inadimplência (SFN x SNCC)</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="selic-inadimplencia-sfn-sncc_files/libs/clipboard/clipboard.min.js"></script>
+<script src="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/quarto.js"></script>
+<script src="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/popper.min.js"></script>
+<script src="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/anchor.min.js"></script>
+<link href="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="selic-inadimplencia-sfn-sncc_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="selic-inadimplencia-sfn-sncc_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="selic-inadimplencia-sfn-sncc_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="selic-inadimplencia-sfn-sncc_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sumário-executivo" id="toc-sumário-executivo" class="nav-link active" data-scroll-target="#sumário-executivo"><span class="header-section-number">1</span> Sumário executivo</a></li>
+  <li><a href="#contexto-econômico-e-motivação" id="toc-contexto-econômico-e-motivação" class="nav-link" data-scroll-target="#contexto-econômico-e-motivação"><span class="header-section-number">2</span> 1. Contexto econômico e motivação</a></li>
+  <li><a href="#dados-e-metodologia" id="toc-dados-e-metodologia" class="nav-link" data-scroll-target="#dados-e-metodologia"><span class="header-section-number">3</span> 2. Dados e Metodologia</a>
+  <ul class="collapse">
+  <li><a href="#séries-utilizadas" id="toc-séries-utilizadas" class="nav-link" data-scroll-target="#séries-utilizadas"><span class="header-section-number">3.1</span> 2.1 Séries utilizadas</a></li>
+  <li><a href="#tratamento-das-séries-e-transformações" id="toc-tratamento-das-séries-e-transformações" class="nav-link" data-scroll-target="#tratamento-das-séries-e-transformações"><span class="header-section-number">3.2</span> 2.2 Tratamento das séries e transformações</a></li>
+  <li><a href="#especificação-e-seleção-dos-canais-macroeconômicos" id="toc-especificação-e-seleção-dos-canais-macroeconômicos" class="nav-link" data-scroll-target="#especificação-e-seleção-dos-canais-macroeconômicos"><span class="header-section-number">3.3</span> 2.3 Especificação e seleção dos canais macroeconômicos</a></li>
+  </ul></li>
+  <li><a href="#resultados-econométricos" id="toc-resultados-econométricos" class="nav-link" data-scroll-target="#resultados-econométricos"><span class="header-section-number">4</span> 3. Resultados econométricos</a>
+  <ul class="collapse">
+  <li><a href="#resposta-da-inadimplência-no-sfn" id="toc-resposta-da-inadimplência-no-sfn" class="nav-link" data-scroll-target="#resposta-da-inadimplência-no-sfn"><span class="header-section-number">4.1</span> 3.1 Resposta da inadimplência no SFN</a></li>
+  <li><a href="#resposta-da-inadimplência-no-sncc" id="toc-resposta-da-inadimplência-no-sncc" class="nav-link" data-scroll-target="#resposta-da-inadimplência-no-sncc"><span class="header-section-number">4.2</span> 3.2 Resposta da inadimplência no SNCC</a></li>
+  <li><a href="#comparação-entre-sfn-e-sncc" id="toc-comparação-entre-sfn-e-sncc" class="nav-link" data-scroll-target="#comparação-entre-sfn-e-sncc"><span class="header-section-number">4.3</span> 3.3 Comparação entre SFN e SNCC</a></li>
+  <li><a href="#diagnóstico-dos-modelos" id="toc-diagnóstico-dos-modelos" class="nav-link" data-scroll-target="#diagnóstico-dos-modelos"><span class="header-section-number">4.4</span> Diagnóstico dos modelos</a></li>
+  </ul></li>
+  <li><a href="#conclusão" id="toc-conclusão" class="nav-link" data-scroll-target="#conclusão"><span class="header-section-number">5</span> Conclusão</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Impacto de choques na taxa Selic sobre a inadimplência (SFN x SNCC)</h1>
+<p class="subtitle lead">Estudo macroeconômico-econométrico (VAR/IRF) com dados mensais (mar/2012–jan/2026)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Carlos Sena </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">Invalid Date</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sumário-executivo" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="sumário-executivo"><span class="header-section-number">1</span> Sumário executivo</h2>
+<p>Este relatório estima o impacto de choques na taxa Selic sobre a inadimplência do Sistema Financeiro Nacional (SFN) e do Sistema Nacional de Crédito Cooperativo (SNCC), utilizando dados mensais de março de 2012 até o período mais recente disponível, combinando séries do Sistema Gerenciador de Séries (SGS), do Banco Central, e indicadores coletados do IBGE/SIDRA.</p>
+<p>A identificação econométrica é realizada por meio de modelos VAR e funções resposta ao impulso (IRF) com intervalos de confiança obtidos via bootstrap (1.000 repetições). Os resultados indicam que um choque contracionista na política monetária eleva a inadimplência com defasagem, em que o SNCC apresenta maior intecidade e pico mais antecipado em comparação ao SFN, requesitando maior monitoramento e atuação preventiva durante ciclos de aperto monetário.</p>
+</section>
+<section id="contexto-econômico-e-motivação" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="contexto-econômico-e-motivação"><span class="header-section-number">2</span> 1. Contexto econômico e motivação</h2>
+<p>O ciclo recente de política monetária no Brasil tem sido marcado por movimentos abruptos na taxa Selic, refletindo esforços de controle inflacionário em um ambiente de elevada incerteza macroeconômica. A partir de 2013, e de forma mais intensa após 2015, a economia brasileira passou a conviver com períodos prolongados de juros elevados, seguidos por fases de flexibilização e, mais recentemente, por um novo ciclo de aperto monetário iniciado em 2021.</p>
+<p>Não obstante, a elevação da taxa básica de juros (Selic) afeta o sistema financeiro de diversas formas e por diversos canais, por meio do encarecimento do crédito, redução da renda disponível das famílias e empresas e o aumento do comprometimento da renda com o serviço da dívida. Tais mecanismos tendem a se materializarem, com defasagem, elevando a magnitude da inadimplência das carteiras de crédito, especialmente em segmentos mais sensíveis ao ciclo econômico.</p>
+<p>Nesse contexto, o Sistema Nacional de Crédito Cooperativo (SNCC) apresenta características institucionais que justificam uma análise específica e comparativa em relação ao Sistema Financeiro Nacional (SFN). Indubidavelmente, as cooperativas de crédito desempenham papel relevante na inclusão financeira e no financiamento de pequenas e médias empresas e de famílias, grupos que ficam mais expostos a choques de renda, inflação e variações nas condições financeiras. Além disso, a estrutura de governança, o perfil de associados e a concentração regional do crédito podem ampliar ou antecipar os efeitos de choques macroeconômicos sobre a inadimplência.</p>
+<p>Embora a literatura e o acompanhamento conjuntural tratem o comportamento do crédito de forma agregada, evidências recentes sugerem que a transmissão da política monetária não ocorre de maneira homogênea entre diferentes segmentos do sistema financeiro. Por conseguinte, compreender se, e em que magnitude, os choques na taxa Selic afetam de forma distinta a inadimplência no SNCC em relação ao SFN é fundamental para o aprimoramento de estratégias de monitoramento de risco, planejamento prudencial e definição de ações preventivas ao longo do ciclo monetário.</p>
+<p>Portanto, o presente estudo busca quantificar o impacto dinâmico de choques na taxa Selic sobre inadimplência nos dois sistemas, explorando não apenas a intensidade do efeito, mas também seu timing e persistência. A análise fornece subsídios técnicos para tomada de decisão em instituições cooperativas, especialmente no que se refere a antecipação de riscos, mediante as decisões na condução da política monetária.</p>
+</section>
+<section id="dados-e-metodologia" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="dados-e-metodologia"><span class="header-section-number">3</span> 2. Dados e Metodologia</h2>
+<p>A análise utiliza dados mensais provenientes de bases oficiais, cobrindo o período de março de 2012 até a data mais recente disponível. As séries foram obtidas a partir do Sistema Gerenciador de Séries (SGS) do Banco Central, complementadas por informações o IGBE/SIDRA para variáveis de renda e mercado de trabalho, e por dados mensais do Sistema de Informações de Crédito (SCR) para elaboração de uma proxy de inadimplência mensal do SNCC, obtida mediante a razão entre a soma da carteira inadimplida arrastada e vencido acima de 15 dias pela carteira ativa na competência em questão.</p>
+<section id="séries-utilizadas" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="séries-utilizadas"><span class="header-section-number">3.1</span> 2.1 Séries utilizadas</h3>
+<p><strong>Banco Central (SGS), frequência mensal</strong>:</p>
+<ul>
+<li><p><strong>21082: Inadimplência da carteira de crédito (Total) - %, como proxy de risco de crédito agregado no SFN;</strong></p></li>
+<li><p><strong>4189: Taxa Selic acumulada no mês, anualizada base 252 - % a.a. representando a postura da política monetária;</strong></p></li>
+<li><p><strong>24364: IBC-Br com ajuste sazonal - Índice, como indicador do ciclo econômico;</strong></p></li>
+<li><p><strong>24369: Taxa de desocupação (PNADC) - %, representando as condições do mercado de trabalho;</strong></p></li>
+<li><p><strong>29033: Comprometimento de renda das famílias com juros com SFN, com ajuste sazonal (RNDBF) - %, capturando o canal de serviço da dívida das famílias;</strong></p></li>
+<li><p><strong>433: IPCA - Variação % mensal, como medida de inflação corrente.</strong></p></li>
+</ul>
+<p><strong>IGBE/SIDRA (PNADC), frequência trimestral (compatibilizada)</strong></p>
+<ul>
+<li><p><strong>6387: Rendimento médio real e nominal das pessoas de 14 anos ou mais de idade ocupadas na semana de referência - Reais</strong></p></li>
+<li><p><strong>6392: Massa de rendimento mensal real e nominal das pessoas de 14 anos ou mais de idade ocupadas na semana de referência - Reais</strong></p>
+<p>Essas séries possuem periodiciodade trimestral na divulgação original. Para compatibilização com a base mensal do modelo econométrico, as séries foram tratadas e ajustadas sazonalmente, preservando suas consistências temporalis</p></li>
+</ul>
+<p><strong>Sistema de Informações de Crédito (SCR)</strong></p>
+<ul>
+<li><p>Informações agregadas publicadas mensalmente pelo Banco Central (BACEN), atualizados no último dia útil do mês.</p></li>
+<li><p><a href="https://dadosabertos.bcb.gov.br/dataset/scr_data" class="uri">https://dadosabertos.bcb.gov.br/dataset/scr_data</a></p></li>
+</ul>
+</section>
+<section id="tratamento-das-séries-e-transformações" class="level3" data-number="3.2">
+<h3 data-number="3.2" class="anchored" data-anchor-id="tratamento-das-séries-e-transformações"><span class="header-section-number">3.2</span> 2.2 Tratamento das séries e transformações</h3>
+<p>Com o objetivo de garantir adequação econométrica e interpretação econômica dos modelos, as séries foram compatibilizadas em frequência mensal, ajustando sazonalmente as variáveis com comportamento não estacionário, rendimento e desocupação, gerando informações de suas variações mensais. Por outra lado, indicadores de atividade e renda foram expressos em taxas de crescimento logarítimicas, adotando diferenças mensais para capturar choques marginais de política monetaria e efeitos dinâmicos sobre Selic, comprimetimento de renda e inadimplência.</p>
+<p>Outrossim, foram incluídas variáveis dummy afim de capturar choques extraordinários e mudanças institucionais relevantes ao longo do período analisado:</p>
+<ul>
+<li><p>Recessão econômica de 2015-2016;</p></li>
+<li><p>Pandemia de COVID-19;</p></li>
+<li><p>Vigência do Programa Desenrola.</p>
+<p>Essas varíaveis são tratadas coo exógenas nos moelos, controlando efeitos específicos não recorrentes, evitando viés na interpretação e análise do modelo.</p></li>
+</ul>
+</section>
+<section id="especificação-e-seleção-dos-canais-macroeconômicos" class="level3" data-number="3.3">
+<h3 data-number="3.3" class="anchored" data-anchor-id="especificação-e-seleção-dos-canais-macroeconômicos"><span class="header-section-number">3.3</span> 2.3 Especificação e seleção dos canais macroeconômicos</h3>
+<p>A especificação dos modelos considerou diferentes canais de transmissão entre política monetária e inadimplência, organizados em quatro grandes blocos analíticos: Ciclo econômico (IBC-Br); Renda (Rendimento médio); Mercado de Trabalho (Desocupação); e Serviço da dívida (Compometimento com juros). Consequentemente, diversas combinações dessas variáveis forma testadas em modelos alternativos, buscando identificar especificações que apresentassem coerência macroeconômica, estabilidade dinâmica e parcimômia estatística. O processo de seleção priorizou modelos capazes de explicar a dinâmica da inadimplência sem introduzir colinearidade ou comprometer graus de liberdade, dado horizonte amostral disponível.</p>
+<p>Os testes de diagnóstico indicaram a presença de autocorrelação residual em algumas especificações, mesmo com diferentes escolhas de defasagem. No entanto, verificou-se que tal característica não altera de forma substantiva a forma, o sinal ou a interpretação econômica das funções resposta ao impulso, especialmente no caso do SFN. Os resultados das IRFs mostraram-se robustos a variações no número de defasagens e à inclusão de diferentes canais macroeconômicos, reforçando a confiabilidade das conclusões principais do estudo.</p>
+</section>
+</section>
+<section id="resultados-econométricos" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="resultados-econométricos"><span class="header-section-number">4</span> 3. Resultados econométricos</h2>
+<p>Esta seção apresenta os resultados das funções resposta ao impulso (IRF) estimadas a partir dos modelos VAR, com foco no impacto de um choque positivo na taxa Selic sobre a inadimplência do SFN e do SNCC. As respostas são apresentadas em pontos percentuais, ao longo de um horizonte de até 24 meses, com intervalos de confiança de 95% obtidos via bootstrap (1.000 repetições), tornando os intervalos mais robustos a desvio de normalidade e heterocedasticidade.</p>
+<section id="resposta-da-inadimplência-no-sfn" class="level3" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="resposta-da-inadimplência-no-sfn"><span class="header-section-number">4.1</span> 3.1 Resposta da inadimplência no SFN</h3>
+<p><img src="images/clipboard-810999395.png" class="img-fluid"></p>
+<p>Os resultados indicam que um choque contracionista na taxa Selic gera aumento gradual da inadimplência no SFN, com efeito estatisticamente relevante a partir dos primeiros meses após o choque, com respota consistente na elevação da inadimplência até atingir seu pico, entre aproximadamente 4 e 6 meses após o choque monetário. Após o pico, a inadimplência apresenta trajetória de desaceleração gradual, convergindo de forma lenta para zero ao longo do horizonte analisado.</p>
+<p>Esse padrão sugere que o canal de transmissão da política monetária sobre o risco de crédito no SFN opera com defasagem, refletindo o tempo necessário para que o aumento do custo do crédito e o aperto das condições financeiras se traduzam em dificuldades de pagamento. Por sua vez, a magnitude do efeito é moderada, com resposta máxima próxima a <strong>0,7–0,9 ponto percentual.</strong></p>
+<p>Os intervalos de confiança indicam que, embora a incerteza seja maior nos primeiros períodos, a resposta positiva da inadimplência permanece robusta em grande parte do horizonte inicial, reforçando a consistência econômica do resultado.</p>
+</section>
+<section id="resposta-da-inadimplência-no-sncc" class="level3" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="resposta-da-inadimplência-no-sncc"><span class="header-section-number">4.2</span> 3.2 Resposta da inadimplência no SNCC</h3>
+<p><img src="images/clipboard-2963894278.png" class="img-fluid"></p>
+<p>No caso do SNCC, o impacto de um choque na Selic mostra-se mais intenso e mais rápido em comparação ao SFN, em que a inadimplência cooperativa reage de forma positiva já nos primeiros meses após o choque, atingindo seu pico de resposta em torno de 3 a 5 meses, com magnitude significativamente superior à observada no sistema financeiro agregado.</p>
+<p>A resposta máxima da inadimplência no SNCC situa-se em torno de 2,5–3,0 pontos percentuais, evidenciando maior sensibilidade das cooperativas de crédito ao ciclo monetário. Ademais, a dissipação do efeito ocorre de forma mais gradual, com impactos positivos persistindo por um horizonte mais longo, embora com redução progressiva da intensidade.</p>
+<p>Esse comportamento sugere que o canal de transmissão da política monetária sobre o risco de crédito cooperativo é não apenas mais forte, mas também mais antecipado, possivelmente refletindo o perfil de tomadores, maior exposição a renda corrente e menor capacidade de absorção de choques financeiros prolongados.</p>
+</section>
+<section id="comparação-entre-sfn-e-sncc" class="level3" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="comparação-entre-sfn-e-sncc"><span class="header-section-number">4.3</span> 3.3 Comparação entre SFN e SNCC</h3>
+<p><img src="images/clipboard-2821049623.png" class="img-fluid"></p>
+<p>A comparação direta entre as funções resposta ao impulso do SFN e do SNCC evidencia diferenças claras tanto em magnitude quanto em timing. Conforme ilustrado no gráfico comparativo, o SNCC apresenta resposta aproximadamente <strong>três a quatro vezes maior no pico</strong> em relação ao SFN, além de alcançar esse pico de forma mais rápida.</p>
+<p>Enquanto no SFN o aumento da inadimplência ocorre de maneira mais gradual e amortecida, no SNCC o choque na Selic se traduz em elevação expressiva da inadimplência em poucos meses, sugerindo maior vulnerabilidade ao aperto monetário. A convergência para zero também ocorre mais lentamente no SNCC, indicando maior persistência dos efeitos adversos.</p>
+<p>Esses resultados reforçam a hipótese de que a transmissão da política monetária não é homogênea entre os diferentes segmentos do sistema financeiro, sendo o crédito cooperativo particularmente sensível a choques contracionistas. Desse modo, as evidências reforçam a importância de estratégias de monitoramento e atuação preventiva no âmbito do crédito cooperativo durante ciclos de aperto monetário, especialmente em ambientes de elevada incerteza macroeconômica.</p>
+</section>
+<section id="diagnóstico-dos-modelos" class="level3" data-number="4.4">
+<h3 data-number="4.4" class="anchored" data-anchor-id="diagnóstico-dos-modelos"><span class="header-section-number">4.4</span> Diagnóstico dos modelos</h3>
+<p>Os resultados apresentados mostraram-se robustos a diferentes especificações de modelos, incluindo variações no número de defasagens e na escolha dos canais macroeconômicos adicionais (atividade, renda, mercado de trabalho e comprometimento de renda). Embora os testes de autocorrelação residual indiquem a presença de dependência serial em algumas especificações, tal característica não alterou de forma substantiva o sinal, o formato ou a interpretação econômica das funções resposta ao impulso, especialmente no caso do SFN.</p>
+<p>Adicionalmente, todos os modelos estimados apresentaram estabilidade dinâmica, conforme indicado pela posição das raízes do sistema dentro do círculo unitário, assegurando validade das IRFs ao longo do horizonte analisado.</p>
+</section>
+</section>
+<section id="conclusão" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="conclusão"><span class="header-section-number">5</span> Conclusão</h2>
+<p>Os resultados deste estudo indicam que choques contracionistas na taxa Selic exercem impacto estatisticamente e economicamente relevante sobre a inadimplência do crédito no Brasil, tanto no SFN quanto no SNCC.</p>
+<p>A análise baseada em modelos VAR e funções resposta ao impulso evidencia que o efeito da política monetária sobre o risco de crédito ocorre com defasagem, refletindo o processo gradual de transmissão da taxa básica para as condições financeiras enfrentadas por famílias e empresas.</p>
+<p>No caso do SFN, observa-se um aumento moderado e gradual da inadimplência após choques positivos na Selic, com pico entre o terceiro e o sexto mês e dissipação progressiva ao longo do horizonte analisado. Esse comportamento é consistente com a maior diversificação do sistema bancário tradicional, maior acesso a instrumentos de gestão de risco e maior capacidade de absorção de choques macroeconômicos.</p>
+<p>Por outro lado, o SNCC apresenta resposta mais intensa e antecipada da inadimplência frente a choques monetários, com pico mais elevado e ocorrência em horizonte mais curto. Esse resultado sugere maior sensibilidade do crédito cooperativo aos ciclos de aperto monetário, possivelmente associada ao perfil de renda dos cooperados, à maior concentração regional e setorial das carteiras e à menor elasticidade financeira dos tomadores diante de elevações no custo do crédito.</p>
+<p>A comparação direta entre os sistemas reforça que, embora ambos respondam à política monetária na mesma direção, a magnitude e o timing dos efeitos diferem de forma relevante. Tais diferenças ressaltam a importância de análises segmentadas do risco de crédito, evitando inferências baseadas exclusivamente em agregados do sistema financeiro como um todo.</p>
+<p>Do ponto de vista metodológico, os resultados mostraram-se robustos à inclusão de diferentes canais macroeconômicos; atividade econômica, mercado de trabalho, renda e comprometimento financeiro das famílias, bem como à presença de choques extraordinários capturados por variáveis dummy. Ainda que testes indiquem persistência de autocorrelação em alguns modelos, a estabilidade dos parâmetros e a consistência das funções resposta ao impulso sustentam a validade econômica das conclusões, especialmente no caso do SFN, onde os resultados se mostraram mais estáveis.</p>
+<p>Em termos de implicações para o FG Coop e para o sistema cooperativo de crédito, os achados sugerem a necessidade de monitoramento reforçado do risco de inadimplência em períodos de aperto monetário, com atenção especial às defasagens identificadas entre o choque na Selic e o pico do impacto sobre a carteira. A antecipação desses movimentos pode subsidiar ajustes preventivos em políticas de crédito, provisionamento, renegociação e acompanhamento de cooperados mais sensíveis ao ciclo de juros.</p>
+<p>Por fim, este estudo contribui para a compreensão do canal de transmissão da política monetária sobre o risco de crédito no Brasil, destacando a heterogeneidade entre sistemas financeiros e reforçando a relevância de abordagens econométricas aplicadas à gestão prudencial e à formulação de estratégias no âmbito do crédito cooperativo.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,149 @@
+---
+title: "Impacto de choques na taxa Selic sobre a inadimplência (SFN x SNCC)"
+subtitle: "Estudo macroeconômico-econométrico (VAR/IRF) com dados mensais (mar/2012–jan/2026)"
+author: "Carlos Sena"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    theme: cosmo
+    df-print: paged
+    code-fold: true
+editor: visual
+execute:
+  warning: false
+  message: false
+  echo: false
+---
+
+## Sumário executivo
+
+Este relatório estima o impacto de choques na taxa Selic sobre a inadimplência do Sistema Financeiro Nacional (SFN) e do Sistema Nacional de Crédito Cooperativo (SNCC), utilizando dados mensais de março de 2012 até o período mais recente disponível, combinando séries do Sistema Gerenciador de Séries (SGS), do Banco Central, e indicadores coletados do IBGE/SIDRA.
+
+A identificação econométrica é realizada por meio de modelos VAR e funções resposta ao impulso (IRF) com intervalos de confiança obtidos via bootstrap (1.000 repetições). Os resultados indicam que um choque contracionista na política monetária eleva a inadimplência com defasagem, em que o SNCC apresenta maior intecidade e pico mais antecipado em comparação ao SFN, requesitando maior monitoramento e atuação preventiva durante ciclos de aperto monetário.
+
+## 1. Contexto econômico e motivação
+
+O ciclo recente de política monetária no Brasil tem sido marcado por movimentos abruptos na taxa Selic, refletindo esforços de controle inflacionário em um ambiente de elevada incerteza macroeconômica. A partir de 2013, e de forma mais intensa após 2015, a economia brasileira passou a conviver com períodos prolongados de juros elevados, seguidos por fases de flexibilização e, mais recentemente, por um novo ciclo de aperto monetário iniciado em 2021.
+
+Não obstante, a elevação da taxa básica de juros (Selic) afeta o sistema financeiro de diversas formas e por diversos canais, por meio do encarecimento do crédito, redução da renda disponível das famílias e empresas e o aumento do comprometimento da renda com o serviço da dívida. Tais mecanismos tendem a se materializarem, com defasagem, elevando a magnitude da inadimplência das carteiras de crédito, especialmente em segmentos mais sensíveis ao ciclo econômico.
+
+Nesse contexto, o Sistema Nacional de Crédito Cooperativo (SNCC) apresenta características institucionais que justificam uma análise específica e comparativa em relação ao Sistema Financeiro Nacional (SFN). Indubidavelmente, as cooperativas de crédito desempenham papel relevante na inclusão financeira e no financiamento de pequenas e médias empresas e de famílias, grupos que ficam mais expostos a choques de renda, inflação e variações nas condições financeiras. Além disso, a estrutura de governança, o perfil de associados e a concentração regional do crédito podem ampliar ou antecipar os efeitos de choques macroeconômicos sobre a inadimplência.
+
+Embora a literatura e o acompanhamento conjuntural tratem o comportamento do crédito de forma agregada, evidências recentes sugerem que a transmissão da política monetária não ocorre de maneira homogênea entre diferentes segmentos do sistema financeiro. Por conseguinte, compreender se, e em que magnitude, os choques na taxa Selic afetam de forma distinta a inadimplência no SNCC em relação ao SFN é fundamental para o aprimoramento de estratégias de monitoramento de risco, planejamento prudencial e definição de ações preventivas ao longo do ciclo monetário.
+
+Portanto, o presente estudo busca quantificar o impacto dinâmico de choques na taxa Selic sobre inadimplência nos dois sistemas, explorando não apenas a intensidade do efeito, mas também seu timing e persistência. A análise fornece subsídios técnicos para tomada de decisão em instituições cooperativas, especialmente no que se refere a antecipação de riscos, mediante as decisões na condução da política monetária.
+
+## 2. Dados e Metodologia
+
+A análise utiliza dados mensais provenientes de bases oficiais, cobrindo o período de março de 2012 até a data mais recente disponível. As séries foram obtidas a partir do Sistema Gerenciador de Séries (SGS) do Banco Central, complementadas por informações o IGBE/SIDRA para variáveis de renda e mercado de trabalho, e por dados mensais do Sistema de Informações de Crédito (SCR) para elaboração de uma proxy de inadimplência mensal do SNCC, obtida mediante a razão entre a soma da carteira inadimplida arrastada e vencido acima de 15 dias pela carteira ativa na competência em questão.
+
+### 2.1 Séries utilizadas
+
+**Banco Central (SGS), frequência mensal**:
+
+-   **21082: Inadimplência da carteira de crédito (Total) - %, como proxy de risco de crédito agregado no SFN;**
+
+-   **4189: Taxa Selic acumulada no mês, anualizada base 252 - % a.a. representando a postura da política monetária;**
+
+-   **24364: IBC-Br com ajuste sazonal - Índice, como indicador do ciclo econômico;**
+
+-   **24369: Taxa de desocupação (PNADC) - %, representando as condições do mercado de trabalho;**
+
+-   **29033: Comprometimento de renda das famílias com juros com SFN, com ajuste sazonal (RNDBF) - %, capturando o canal de serviço da dívida das famílias;**
+
+-   **433: IPCA - Variação % mensal, como medida de inflação corrente.**
+
+**IGBE/SIDRA (PNADC), frequência trimestral (compatibilizada)**
+
+-   **6387: Rendimento médio real e nominal das pessoas de 14 anos ou mais de idade ocupadas na semana de referência - Reais**
+
+-   **6392: Massa de rendimento mensal real e nominal das pessoas de 14 anos ou mais de idade ocupadas na semana de referência - Reais**
+
+    Essas séries possuem periodiciodade trimestral na divulgação original. Para compatibilização com a base mensal do modelo econométrico, as séries foram tratadas e ajustadas sazonalmente, preservando suas consistências temporalis
+
+**Sistema de Informações de Crédito (SCR)**
+
+-   Informações agregadas publicadas mensalmente pelo Banco Central (BACEN), atualizados no último dia útil do mês.
+
+-   <https://dadosabertos.bcb.gov.br/dataset/scr_data>
+
+### 2.2 Tratamento das séries e transformações
+
+Com o objetivo de garantir adequação econométrica e interpretação econômica dos modelos, as séries foram compatibilizadas em frequência mensal, ajustando sazonalmente as variáveis com comportamento não estacionário, rendimento e desocupação, gerando informações de suas variações mensais. Por outra lado, indicadores de atividade e renda foram expressos em taxas de crescimento logarítimicas, adotando diferenças mensais para capturar choques marginais de política monetaria e efeitos dinâmicos sobre Selic, comprimetimento de renda e inadimplência.
+
+Outrossim, foram incluídas variáveis dummy afim de capturar choques extraordinários e mudanças institucionais relevantes ao longo do período analisado:
+
+-   Recessão econômica de 2015-2016;
+
+-   Pandemia de COVID-19;
+
+-   Vigência do Programa Desenrola.
+
+    Essas varíaveis são tratadas coo exógenas nos moelos, controlando efeitos específicos não recorrentes, evitando viés na interpretação e análise do modelo.
+
+### 2.3 Especificação e seleção dos canais macroeconômicos
+
+A especificação dos modelos considerou diferentes canais de transmissão entre política monetária e inadimplência, organizados em quatro grandes blocos analíticos: Ciclo econômico (IBC-Br); Renda (Rendimento médio); Mercado de Trabalho (Desocupação); e Serviço da dívida (Compometimento com juros). Consequentemente, diversas combinações dessas variáveis forma testadas em modelos alternativos, buscando identificar especificações que apresentassem coerência macroeconômica, estabilidade dinâmica e parcimômia estatística. O processo de seleção priorizou modelos capazes de explicar a dinâmica da inadimplência sem introduzir colinearidade ou comprometer graus de liberdade, dado horizonte amostral disponível.
+
+Os testes de diagnóstico indicaram a presença de autocorrelação residual em algumas especificações, mesmo com diferentes escolhas de defasagem. No entanto, verificou-se que tal característica não altera de forma substantiva a forma, o sinal ou a interpretação econômica das funções resposta ao impulso, especialmente no caso do SFN. Os resultados das IRFs mostraram-se robustos a variações no número de defasagens e à inclusão de diferentes canais macroeconômicos, reforçando a confiabilidade das conclusões principais do estudo.
+
+## 3. Resultados econométricos
+
+Esta seção apresenta os resultados das funções resposta ao impulso (IRF) estimadas a partir dos modelos VAR, com foco no impacto de um choque positivo na taxa Selic sobre a inadimplência do SFN e do SNCC. As respostas são apresentadas em pontos percentuais, ao longo de um horizonte de até 24 meses, com intervalos de confiança de 95% obtidos via bootstrap (1.000 repetições), tornando os intervalos mais robustos a desvio de normalidade e heterocedasticidade.
+
+### 3.1 Resposta da inadimplência no SFN
+
+![](images/clipboard-810999395.png)
+
+Os resultados indicam que um choque contracionista na taxa Selic gera aumento gradual da inadimplência no SFN, com efeito estatisticamente relevante a partir dos primeiros meses após o choque, com respota consistente na elevação da inadimplência até atingir seu pico, entre aproximadamente 4 e 6 meses após o choque monetário. Após o pico, a inadimplência apresenta trajetória de desaceleração gradual, convergindo de forma lenta para zero ao longo do horizonte analisado.
+
+Esse padrão sugere que o canal de transmissão da política monetária sobre o risco de crédito no SFN opera com defasagem, refletindo o tempo necessário para que o aumento do custo do crédito e o aperto das condições financeiras se traduzam em dificuldades de pagamento. Por sua vez, a magnitude do efeito é moderada, com resposta máxima próxima a **0,7–0,9 ponto percentual.**
+
+Os intervalos de confiança indicam que, embora a incerteza seja maior nos primeiros períodos, a resposta positiva da inadimplência permanece robusta em grande parte do horizonte inicial, reforçando a consistência econômica do resultado.
+
+### 3.2 Resposta da inadimplência no SNCC
+
+![](images/clipboard-2963894278.png)
+
+No caso do SNCC, o impacto de um choque na Selic mostra-se mais intenso e mais rápido em comparação ao SFN, em que a inadimplência cooperativa reage de forma positiva já nos primeiros meses após o choque, atingindo seu pico de resposta em torno de 3 a 5 meses, com magnitude significativamente superior à observada no sistema financeiro agregado.
+
+A resposta máxima da inadimplência no SNCC situa-se em torno de 2,5–3,0 pontos percentuais, evidenciando maior sensibilidade das cooperativas de crédito ao ciclo monetário. Ademais, a dissipação do efeito ocorre de forma mais gradual, com impactos positivos persistindo por um horizonte mais longo, embora com redução progressiva da intensidade.
+
+Esse comportamento sugere que o canal de transmissão da política monetária sobre o risco de crédito cooperativo é não apenas mais forte, mas também mais antecipado, possivelmente refletindo o perfil de tomadores, maior exposição a renda corrente e menor capacidade de absorção de choques financeiros prolongados.
+
+### 3.3 Comparação entre SFN e SNCC
+
+![](images/clipboard-2821049623.png)
+
+A comparação direta entre as funções resposta ao impulso do SFN e do SNCC evidencia diferenças claras tanto em magnitude quanto em timing. Conforme ilustrado no gráfico comparativo, o SNCC apresenta resposta aproximadamente **três a quatro vezes maior no pico** em relação ao SFN, além de alcançar esse pico de forma mais rápida.
+
+Enquanto no SFN o aumento da inadimplência ocorre de maneira mais gradual e amortecida, no SNCC o choque na Selic se traduz em elevação expressiva da inadimplência em poucos meses, sugerindo maior vulnerabilidade ao aperto monetário. A convergência para zero também ocorre mais lentamente no SNCC, indicando maior persistência dos efeitos adversos.
+
+Esses resultados reforçam a hipótese de que a transmissão da política monetária não é homogênea entre os diferentes segmentos do sistema financeiro, sendo o crédito cooperativo particularmente sensível a choques contracionistas. Desse modo, as evidências reforçam a importância de estratégias de monitoramento e atuação preventiva no âmbito do crédito cooperativo durante ciclos de aperto monetário, especialmente em ambientes de elevada incerteza macroeconômica.
+
+### Diagnóstico dos modelos
+
+Os resultados apresentados mostraram-se robustos a diferentes especificações de modelos, incluindo variações no número de defasagens e na escolha dos canais macroeconômicos adicionais (atividade, renda, mercado de trabalho e comprometimento de renda). Embora os testes de autocorrelação residual indiquem a presença de dependência serial em algumas especificações, tal característica não alterou de forma substantiva o sinal, o formato ou a interpretação econômica das funções resposta ao impulso, especialmente no caso do SFN.
+
+Adicionalmente, todos os modelos estimados apresentaram estabilidade dinâmica, conforme indicado pela posição das raízes do sistema dentro do círculo unitário, assegurando validade das IRFs ao longo do horizonte analisado.
+
+## Conclusão
+
+Os resultados deste estudo indicam que choques contracionistas na taxa Selic exercem impacto estatisticamente e economicamente relevante sobre a inadimplência do crédito no Brasil, tanto no SFN quanto no SNCC.
+
+A análise baseada em modelos VAR e funções resposta ao impulso evidencia que o efeito da política monetária sobre o risco de crédito ocorre com defasagem, refletindo o processo gradual de transmissão da taxa básica para as condições financeiras enfrentadas por famílias e empresas.
+
+No caso do SFN, observa-se um aumento moderado e gradual da inadimplência após choques positivos na Selic, com pico entre o terceiro e o sexto mês e dissipação progressiva ao longo do horizonte analisado. Esse comportamento é consistente com a maior diversificação do sistema bancário tradicional, maior acesso a instrumentos de gestão de risco e maior capacidade de absorção de choques macroeconômicos.
+
+Por outro lado, o SNCC apresenta resposta mais intensa e antecipada da inadimplência frente a choques monetários, com pico mais elevado e ocorrência em horizonte mais curto. Esse resultado sugere maior sensibilidade do crédito cooperativo aos ciclos de aperto monetário, possivelmente associada ao perfil de renda dos cooperados, à maior concentração regional e setorial das carteiras e à menor elasticidade financeira dos tomadores diante de elevações no custo do crédito.
+
+A comparação direta entre os sistemas reforça que, embora ambos respondam à política monetária na mesma direção, a magnitude e o timing dos efeitos diferem de forma relevante. Tais diferenças ressaltam a importância de análises segmentadas do risco de crédito, evitando inferências baseadas exclusivamente em agregados do sistema financeiro como um todo.
+
+Do ponto de vista metodológico, os resultados mostraram-se robustos à inclusão de diferentes canais macroeconômicos; atividade econômica, mercado de trabalho, renda e comprometimento financeiro das famílias, bem como à presença de choques extraordinários capturados por variáveis dummy. Ainda que testes indiquem persistência de autocorrelação em alguns modelos, a estabilidade dos parâmetros e a consistência das funções resposta ao impulso sustentam a validade econômica das conclusões, especialmente no caso do SFN, onde os resultados se mostraram mais estáveis.
+
+Em termos de implicações para o FG Coop e para o sistema cooperativo de crédito, os achados sugerem a necessidade de monitoramento reforçado do risco de inadimplência em períodos de aperto monetário, com atenção especial às defasagens identificadas entre o choque na Selic e o pico do impacto sobre a carteira. A antecipação desses movimentos pode subsidiar ajustes preventivos em políticas de crédito, provisionamento, renegociação e acompanhamento de cooperados mais sensíveis ao ciclo de juros.
+
+Por fim, este estudo contribui para a compreensão do canal de transmissão da política monetária sobre o risco de crédito no Brasil, destacando a heterogeneidade entre sistemas financeiros e reforçando a relevância de abordagens econométricas aplicadas à gestão prudencial e à formulação de estratégias no âmbito do crédito cooperativo.
